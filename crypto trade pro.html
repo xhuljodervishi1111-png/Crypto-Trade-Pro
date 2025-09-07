@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoTrader Pro | Advanced Trading Platform</title>
+    <style>
+        :root {
+            --primary-dark: #0c0e14;
+            --secondary-dark: #161a25;
+            --accent-color: #2a6af5;
+            --positive-color: #00c087;
+            --negative-color: #e55565;
+            --text-primary: #ffffff;
+            --text-secondary: #8f94ab;
+            --border-color: #2a2f42;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 250px 1fr 350px;
+            grid-template-rows: 60px 1fr 40px;
+            grid-template-areas:
+                "header header header"
+                "sidebar main sidebar-right"
+                "footer footer footer";
+            height: 100vh;
+            gap: 1px;
+        }
+
+        /* Header Styles */
+        header {
+            grid-area: header;
+            background-color: var(--secondary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--accent-color), #7049f0);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--text-primary);
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            grid-area: sidebar;
+            background-color: var(--secondary-dark);
+            padding: 20px 0;
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+
+        .sidebar-title {
+            padding: 0 20px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .sidebar-item:hover, .sidebar-item.active {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border-left: 3px solid var(--accent-color);
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            grid-area: main;
+            background-color: var(--primary-dark);
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .chart-container {
+            background-color: var(--secondary-dark);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            height: 350px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .coin-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .coin-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #f7931a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .coin-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .coin-price {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .price-change {
+            font-size: 0.9rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .positive {
+            background-color: rgba(0, 192, 135, 0.15);
+            color: var(--positive-color);
+        }
+
+        .negative {
+            background-color: rgba(229, 85, 101, 0.15);
+            color: var(--negative-color);
+        }
+
+        .timeframes {
+            display: flex;
+            gap: 5px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        .timeframe {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .timeframe.active {
+            background-color: var(--accent-color);
+        }
+
+        .chart {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(180deg, rgba(42, 106, 245, 0.1) 0%, rgba(42, 106, 245, 0) 100%);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            stroke: var(--accent-color);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .trading-pairs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .pair-card {
+            background-color: var(--secondary-dark);
+            border-radius: 12px;
+            padding: 15px;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .pair-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .pair-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .pair-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pair-symbol {
+            font-weight: 600;
+        }
+
+        .pair-price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        /* Right Sidebar Styles */
+        .sidebar-right {
+            grid-area: sidebar-right;
+            background-color: var(--secondary-dark);
+            border-left: 1px solid var(--border-color);
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .trading-panel {
+            background-color: var(--primary-dark);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+
+        .panel-tab {
+            padding: 10px 0;
+            margin-right: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+        }
+
+        .panel-tab.active {
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .input-with-currency {
+            position: relative;
+        }
+
+        .input-with-currency input {
+            width: 100%;
+            padding: 12px 60px 12px 12px;
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .currency {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .balance {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .slider {
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        .ml-prediction {
+            background: linear-gradient(135deg, var(--secondary-dark), #1a2238);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .prediction-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .prediction-icon {
+            background-color: var(--accent-color);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .prediction-title {
+            font-weight: 600;
+        }
+
+        .prediction-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .prediction-accuracy {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Footer Styles */
+        footer {
+            grid-area: footer;
+            background-color: var(--secondary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .status-indicators {
+            display: flex;
+            gap: 15px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-connected .status-dot {
+            background-color: var(--positive-color);
+        }
+
+        .status-encrypted .status-dot {
+            background-color: var(--accent-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 80px 1fr 350px;
+            }
+
+            .sidebar-item span {
+                display: none;
+            }
+
+            .sidebar-title {
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "header"
+                    "main"
+                    "footer";
+            }
+
+            .sidebar, .sidebar-right {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">C</div>
+                <span>CryptoTrader Pro</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active">Markets</a></li>
+                    <li><a href="#">Trade</a></li>
+                    <li><a href="#">Futures</a></li>
+                    <li><a href="#">Earn</a></li>
+                    <li><a href="#">NFT</a></li>
+                </ul>
+            </nav>
+            <div class="user-actions">
+                <button class="btn btn-outline">Connect Wallet</button>
+                <button class="btn btn-primary">Sign Up</button>
+            </div>
+        </header>
+
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">Dashboard</div>
+                <a href="#" class="sidebar-item active">
+                    <span>📊</span>
+                    <span>Overview</span>
+                </a>
+                <a href="#" class="sidebar-item">
+                    <span>💰</span>
+                    <span>Portfolio</span>
+                </a>
+                <a href="#" class="sidebar-item">
+                    <span>📈</span>
+                    <span>Analytics</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">Markets</div>
+                <a href="#" class="sidebar-item">
+                    <span>₿</span>
+                    <span>Spot Markets</span>
+                </a>
+                <a href="#" class="sidebar-item">
+                    <span>📉</span>
+                    <span>Futures Markets</span>
+                </a>
+                <a href="#" class="sidebar-item">
+                    <span>⭐</span>
+                    <span>Favorites</span>
+                </a>
+                <a href="#" class="sidebar-item">
+                    <span>🚀</span>
+                    <span>New Listings</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">Tools</div>
+                <a href="#" class="sidebar-item">
+                    <span>🤖</span>
+                    <span>Trading Bots</span>
+                </a>
+                <a href="#" class="sidebar-item">
+                    <span>📱</span>
+                    <span>Alerts</span>
+                </a>
+                <a href="#" class="sidebar-item">
+                    <span>📊</span>
+                    <span>Market Scanner</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="coin-info">
+                        <div class="coin-icon">B</div>
+                        <div>
+                            <div class="coin-name">Bitcoin (BTC)</div>
+                            <div class="coin-price">$41,259.83</div>
+                            <div class="price-change positive">+2.34%</div>
+                        </div>
+                    </div>
+                    <div class="timeframes">
+                        <div class="timeframe">1H</div>
+                        <div class="timeframe">1D</div>
+                        <div class="timeframe active">1W</div>
+                        <div class="timeframe">1M</div>
+                        <div class="timeframe">1Y</div>
+                    </div>
+                </div>
+                <div class="chart">
+                    <svg class="chart-line" viewBox="0 0 500 200" preserveAspectRatio="none">
+                        <path d="M0,200 L50,180 L100,190 L150,170 L200,175 L250,160 L300,165 L350,150 L400,155 L450,140 L500,145" />
+                    </svg>
+                </div>
+            </div>
+
+            <h2>Top Trading Pairs</h2>
+            <div class="trading-pairs">
+                <div class="pair-card">
+                    <div class="pair-header">
+                        <div class="pair-name">
+                            <div class="coin-icon">B</div>
+                            <span class="pair-symbol">BTC/USDT</span>
+                        </div>
+                        <div class="price-change positive">+2.3%</div>
+                    </div>
+                    <div class="pair-price">$41,259.83</div>
+                    <div class="pair-volume">Volume: $25.4B</div>
+                </div>
+
+                <div class="pair-card">
+                    <div class="pair-header">
+                        <div class="pair-name">
+                            <div class="coin-icon">E</div>
+                            <span class="pair-symbol">ETH/USDT</span>
+                        </div>
+                        <div class="price-change positive">+1.8%</div>
+                    </div>
+                    <div class="pair-price">$2,459.67</div>
+                    <div class="pair-volume">Volume: $14.2B</div>
+                </div>
+
+                <div class="pair-card">
+                    <div class="pair-header">
+                        <div class="pair-name">
+                            <div class="coin-icon">S</div>
+                            <span class="pair-symbol">SOL/USDT</span>
+                        </div>
+                        <div class="price-change negative">-0.7%</div>
+                    </div>
+                    <div class="pair-price">$98.45</div>
+                    <div class="pair-volume">Volume: $3.2B</div>
+                </div>
+
+                <div class="pair-card">
+                    <div class="pair-header">
+                        <div class="pair-name">
+                            <div class="coin-icon">X</div>
+                            <span class="pair-symbol">XRP/USDT</span>
+                        </div>
+                        <div class="price-change positive">+3.2%</div>
+                    </div>
+                    <div class="pair-price">$0.6345</div>
+                    <div class="pair-volume">Volume: $1.8B</div>
+                </div>
+
+                <div class="pair-card">
+                    <div class="pair-header">
+                        <div class="pair-name">
+                            <div class="coin-icon">A</div>
+                            <span class="pair-symbol">ADA/USDT</span>
+                        </div>
+                        <div class="price-change negative">-1.2%</div>
+                    </div>
+                    <div class="pair-price">$0.4873</div>
+                    <div class="pair-volume">Volume: $0.9B</div>
+                </div>
+
+                <div class="pair-card">
+                    <div class="pair-header">
+                        <div class="pair-name">
+                            <div class="coin-icon">D</div>
+                            <span class="pair-symbol">DOT/USDT</span>
+                        </div>
+                        <div class="price-change positive">+0.8%</div>
+                    </div>
+                    <div class="pair-price">$6.89</div>
+                    <div class="pair-volume">Volume: $0.5B</div>
+                </div>
+            </div>
+        </main>
+
+        <aside class="sidebar-right">
+            <div class="trading-panel">
+                <div class="panel-header">
+                    <div class="panel-tab active">Buy</div>
+                    <div class="panel-tab">Sell</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="buy-amount">Amount</label>
+                    <div class="input-with-currency">
+                        <input type="number" id="buy-amount" placeholder="0.00">
+                        <span class="currency">BTC</span>
+                    </div>
+                    <div class="balance">Balance: 0.00 USDT</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="buy-price">Price</label>
+                    <div class="input-with-currency">
+                        <input type="number" id="buy-price" value="41259.83">
+                        <span class="currency">USDT</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="buy-total">Total</label>
+                    <div class="input-with-currency">
+                        <input type="number" id="buy-total" placeholder="0.00">
+                        <span class="currency">USDT</span>
+                    </div>
+                </div>
+
+                <input type="range" min="0" max="100" value="0" class="slider" id="buy-slider">
+
+                <button class="btn btn-primary" style="width: 100%; margin-top: 15px;">Buy BTC</button>
+            </div>
+
+            <div class="ml-prediction">
+                <div class="prediction-header">
+                    <div class="prediction-icon">🤖</div>
+                    <div class="prediction-title">ML Price Prediction</div>
+                </div>
+                <div class="prediction-value positive">$43,120 - $44,560</div>
+                <div class="prediction-accuracy">Predicted range for next 7 days with 87% accuracy</div>
+            </div>
+
+            <div class="ml-prediction">
+                <div class="prediction-header">
+                    <div class="prediction-icon">📊</div>
+                    <div class="prediction-title">Market Sentiment</div>
+                </div>
+                <div class="prediction-value positive">Bullish</div>
+                <div class="prediction-accuracy">Based on analysis of 1.2M social media posts</div>
+            </div>
+        </aside>
+
+        <footer>
+            <div class="status-indicators">
+                <div class="status status-connected">
+                    <div class="status-dot"></div>
+                    <span>Connected</span>
+                </div>
+                <div class="status status-encrypted">
+                    <div class="status-dot"></div>
+                    <span>Encrypted</span>
+                </div>
+            </div>
+            <div>© 2023 CryptoTrader Pro. All rights reserved.</div>
+            <div>v2.34.1 | System OK</div>
+        </footer>
+    </div>
+
+    <script>
+        // Simulated real-time price updates
+        function updatePrices() {
+            const priceElements = document.querySelectorAll('.coin-price, .pair-price');
+            priceElements.forEach(el => {
+                const currentPrice = parseFloat(el.textContent.replace('$', '').replace(',', ''));
+                const change = (Math.random() - 0.5) * 100;
+                const newPrice = currentPrice + change;
+                
+                // Format with commas and 2 decimal places
+                el.textContent = '$' + newPrice.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            });
+
+            // Update price changes
+            const changeElements = document.querySelectorAll('.price-change');
+            changeElements.forEach(el => {
+                const change = (Math.random() - 0.4) * 4; // More likely positive
+                const isPositive = change >= 0;
+                
+                el.textContent = (isPositive ? '+' : '') + change.toFixed(2) + '%';
+                el.className = isPositive ? 'price-change positive' : 'price-change negative';
+            });
+        }
+
+        // Update prices every 5 seconds
+        setInterval(updatePrices, 5000);
+
+        // Chart animation
+        function animateChart() {
+            const chartPath = document.querySelector('.chart-line');
+            const pathLength = chartPath.getTotalLength();
+            
+            // Set up the initial styles
+            chartPath.style.strokeDasharray = pathLength;
+            chartPath.style.strokeDashoffset = pathLength;
+            
+            // Animate drawing the line
+            chartPath.getBoundingClientRect(); // Force reflow
+            chartPath.style.transition = 'stroke-dashoffset 2s ease-in-out';
+            chartPath.style.strokeDashoffset = '0';
+        }
+
+        // Initialize chart animation
+        setTimeout(animateChart, 500);
+
+        // Trading form interactions
+        const amountInput = document.getElementById('buy-amount');
+        const priceInput = document.getElementById('buy-price');
+        const totalInput = document.getElementById('buy-total');
+        const slider = document.getElementById('buy-slider');
+
+        function calculateTotal() {
+            const amount = parseFloat(amountInput.value) || 0;
+            const price = parseFloat(priceInput.value) || 0;
+            const total = amount * price;
+            
+            totalInput.value = total.toFixed(2);
+        }
+
+        amountInput.addEventListener('input', calculateTotal);
+        priceInput.addEventListener('input', calculateTotal);
+
+        // Slider functionality
+        slider.addEventListener('input', function() {
+            const maxBalance = 10000; // Example max balance
+            const amount = (this.value / 100) * (maxBalance / parseFloat(priceInput.value));
+            
+            amountInput.value = amount.toFixed(6);
+            calculateTotal();
+        });
+
+        // Simulate ML predictions
+        function updatePredictions() {
+            const predictionValue = document.querySelector('.prediction-value');
+            const currentPrice = parseFloat(document.querySelector('.coin-price').textContent.replace('$', '').replace(',', ''));
+            
+            // Generate prediction (5-10% increase)
+            const increasePercent = 5 + (Math.random() * 5);
+            const predictedPrice = currentPrice * (1 + increasePercent/100);
+            
+            const lowPrediction = predictedPrice * 0.98;
+            const highPrediction = predictedPrice * 1.02;
+            
+            predictionValue.textContent = `$${lowPrediction.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} - $${highPrediction.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+        }
+
+        // Initialize and update predictions periodically
+        updatePredictions();
+        setInterval(updatePredictions, 30000);
+
+        // Simulate connection status
+        function simulateConnectionIssues() {
+            if (Math.random() < 0.05) { // 5% chance of connection issue
+                const status = document.querySelector('.status-connected');
+                status.querySelector('.status-dot').style.backgroundColor = 'orange';
+                status.querySelector('span').textContent = 'Connecting...';
+                
+                setTimeout(() => {
+                    status.querySelector('.status-dot').style.backgroundColor = '#00c087';
+                    status.querySelector('span').textContent = 'Connected';
+                }, 3000);
+            }
+        }
+
+        setInterval(simulateConnectionIssues, 10000);
+    </script>
+</body>
+</html>
